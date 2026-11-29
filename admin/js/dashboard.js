@@ -96,7 +96,10 @@ async function loadPeriodStats(today) {
   const monthEndDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
   const monthEnd = toDateStr(monthEndDate);
 
-  const [weekDone, lastWeekDone, weekCancelled, weekAbsent, monthDone] = await Promise.all([
+  const lastMonthStart = toDateStr(new Date(today.getFullYear(), today.getMonth() - 1, 1));
+  const lastMonthEnd = toDateStr(new Date(today.getFullYear(), today.getMonth(), 0));
+
+  const [weekDone, lastWeekDone, weekCancelled, weekAbsent, monthDone, lastMonthDone] = await Promise.all([
     sb.from('attendance').select('id', { count: 'exact', head: true })
       .gte('session_date', weekStart).lte('session_date', weekEnd),
     sb.from('attendance').select('id', { count: 'exact', head: true })
@@ -107,6 +110,8 @@ async function loadPeriodStats(today) {
       .eq('absent', true).gte('class_date', weekStart).lte('class_date', weekEnd),
     sb.from('attendance').select('id', { count: 'exact', head: true })
       .gte('session_date', monthStart).lte('session_date', monthEnd),
+    sb.from('attendance').select('id', { count: 'exact', head: true })
+      .gte('session_date', lastMonthStart).lte('session_date', lastMonthEnd),
   ]);
 
   document.getElementById('stat-last-week-done').textContent = (lastWeekDone.count || 0) + '회';
@@ -115,4 +120,5 @@ async function loadPeriodStats(today) {
   document.getElementById('stat-week-cancelled').textContent = (weekCancelled.count || 0) + '회';
   document.getElementById('stat-week-absent').textContent = (weekAbsent.count || 0) + '회';
   document.getElementById('stat-month-done').textContent = (monthDone.count || 0) + '회';
+  document.getElementById('stat-last-month-done').textContent = (lastMonthDone.count || 0) + '회';
 }
