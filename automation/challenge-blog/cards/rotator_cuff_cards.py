@@ -1,6 +1,7 @@
 """회전근개 글 카드뉴스 3장(1080x1080).
 
-색(2026-12-02 원장님 지정): 빨강(강조) + 연노랑·연분홍·연회색·연보라(바탕, 칸마다 돌아가며).
+색(2026-12-02 원장님 지정): 연노랑·연분홍·연회색·연보라(바탕, 칸마다 돌아가며) + 흰색.
+빨강은 글씨 강조에만 쓴다(띠·이름표·아이콘 바탕에 쓰면 이상하다고 함).
 사용: automation/naver-blog/.venv/bin/python rotator_cuff_cards.py <출력폴더>
 """
 import os, sys
@@ -17,7 +18,7 @@ W = 1080
 
 def base(title, sub):
     im = Image.new("RGB", (W, W), "white"); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 18], fill=RED)
+    d.rectangle([0, 0, W, 18], fill=LAVENDER)
     d.text((W // 2, 112), title, font=fk(58), fill=DARK, anchor="mm")
     d.text((W // 2, 182), sub, font=fk(32, False), fill=GRAY, anchor="mm")
     d.text((W // 2, W - 50), "거여동 재활전문필라테스 · 챌린지필라테스", font=fk(26, False), fill=GRAY, anchor="mm")
@@ -36,8 +37,8 @@ def wrap(d, text, font, width):
 
 
 def check(d, cx, cy, r=17):
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RED)
-    d.line([(cx - 8, cy), (cx - 2, cy + 7), (cx + 9, cy - 7)], fill="white", width=4)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="white", outline=(190, 190, 190), width=2)
+    d.line([(cx - 8, cy), (cx - 2, cy + 7), (cx + 9, cy - 7)], fill=DARK, width=4)
 
 
 def card1(out):
@@ -47,8 +48,8 @@ def card1(out):
     y = 250
     for k, (name, act) in enumerate(rows):
         d.rounded_rectangle([90, y, W - 90, y + 150], radius=28, fill=PASTEL[k])
-        d.rounded_rectangle([110, y + 25, 330, y + 125], radius=22, fill=RED)
-        d.text((220, y + 75), name, font=fk(44), fill="white", anchor="mm")
+        d.rounded_rectangle([110, y + 25, 330, y + 125], radius=22, fill="white")
+        d.text((220, y + 75), name, font=fk(44), fill=DARK, anchor="mm")
         d.text((370, y + 75), act, font=fk(40, False), fill=DARK, anchor="lm")
         y += 175
     d.text((W // 2, y + 25), "큰 힘보다 '섬세하게 붙잡는 힘'이 중요한 근육이에요", font=fk(32), fill=RED, anchor="mm")
@@ -63,8 +64,8 @@ def card2(out):
     for k, (name, bg, items) in enumerate(cols):
         x0 = 70 + k * 480
         d.rounded_rectangle([x0, 240, x0 + 460, 840], radius=28, fill=bg)
-        d.rounded_rectangle([x0 + 30, 270, x0 + 430, 360], radius=22, fill=RED)
-        d.text((x0 + 230, 315), name, font=fk(42), fill="white", anchor="mm")
+        d.rounded_rectangle([x0 + 30, 270, x0 + 430, 360], radius=22, fill="white")
+        d.text((x0 + 230, 315), name, font=fk(42), fill=DARK, anchor="mm")
         yy = 420
         for it in items:
             check(d, x0 + 62, yy + 22)
@@ -82,8 +83,8 @@ def card3(out):
     y = 260
     for k, it in enumerate(items):
         d.rounded_rectangle([90, y, W - 90, y + 130], radius=26, fill=PASTEL[k])
-        d.ellipse([125, y + 35, 185, y + 95], fill=RED)
-        d.text((155, y + 65), "!", font=fk(40), fill="white", anchor="mm")
+        d.ellipse([125, y + 35, 185, y + 95], fill="white")
+        d.text((155, y + 65), "!", font=fk(40), fill=RED, anchor="mm")
         d.text((220, y + 65), it, font=fk(40, False), fill=DARK, anchor="lm")
         y += 160
     d.text((W // 2, y + 40), "진단을 받은 뒤, 내 어깨에 맞는 운동으로 관리해요", font=fk(34), fill=RED, anchor="mm")
