@@ -26,6 +26,9 @@
 ## video/ — 설명 애니메이션
 - `rotator_cuff_anim.py` 회전근개 4개 근육(극상근 외전 시작, 극하근·소원근 외회전, 견갑하근 내회전) 31초 mp4.
   `--still 장면 초` 로 한 장면만 PNG 로 확인할 수 있다. ffmpeg 는 /opt/local/bin.
+  (도형 사람이 어색하다는 의견으로 아래 v2 를 쓴다)
+- `rotator_cuff_anim2.py` 해부 그림(assets/rotator_cuff_gpt.png) 위에서 근육을 하나씩 빛나게 하는 28초 영상.
+  근육 영역 좌표는 `assets/rotator_cuff_masks.py`. 사용: `rotator_cuff_anim2.py 출력.mp4 [--still 장면 초]`
 
 ## photos/ — 회원 사진 고르기
 - `sheet.py` 사진 폴더(iCloud Drive '챌린지회원님')를 번호 붙은 미리보기 판으로 만든다.
