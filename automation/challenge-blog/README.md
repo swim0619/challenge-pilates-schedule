@@ -21,6 +21,12 @@
 주의: 붙여넣은 HTML 의 `<a>` 링크는 에디터가 지운다 → 링크는 `linkify` 로 건다.
 저장은 헤더 `save_btn`(임시저장)만 누르고 '발행'은 누르지 않는다.
 
+- `style.js` `styleLine(page, 문장, {b, i, u, hl})` — 문단을 굵게/기울임/밑줄/노란 형광펜(#FFF8B2)으로. 강조 문장은 형광펜+굵게.
+
+## video/ — 설명 애니메이션
+- `rotator_cuff_anim.py` 회전근개 4개 근육(극상근 외전 시작, 극하근·소원근 외회전, 견갑하근 내회전) 31초 mp4.
+  `--still 장면 초` 로 한 장면만 PNG 로 확인할 수 있다. ffmpeg 는 /opt/local/bin.
+
 ## photos/ — 회원 사진 고르기
 - `sheet.py` 사진 폴더(iCloud Drive '챌린지회원님')를 번호 붙은 미리보기 판으로 만든다.
 - `dedup.py` 이미 발행한 글의 사진과 겹치는지 비교한다.
