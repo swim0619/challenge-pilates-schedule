@@ -43,3 +43,23 @@ export async function replaceAll(page, P) {
   await page.keyboard.paste({ text: P.text, html: P.html });
   await page.waitForTimeout(3000);
 }
+
+// anchor 문단 바로 뒤에 있는 사진을 지우고 새 파일로 바꿔 넣는다
+export async function replaceImageAfter(page, anchor, file) {
+  const pos = await page.evaluate((a) => {
+    const comps = [...document.querySelectorAll(".se-component:not(.se-documentTitle)")];
+    const i = comps.findIndex(c => c.classList.contains("se-text") && [...c.querySelectorAll(".se-text-paragraph")].filter(p => p.innerText.trim()).pop()?.innerText.trim() === a);
+    const n = comps[i + 1];
+    if (i < 0 || !n || !n.classList.contains("se-image")) return null;
+    n.scrollIntoView({ block: "center" }); const b = n.querySelector("img").getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, imgs: document.querySelectorAll(".se-component.se-image").length };
+  }, anchor);
+  if (!pos) throw new Error("no image right after: " + anchor);
+  await page.mouse.click(pos.x, pos.y, { label: "바꿀 사진 선택" });
+  await page.waitForTimeout(500);
+  await page.keyboard.press("Backspace");
+  await page.waitForTimeout(800);
+  const after = await page.evaluate(() => document.querySelectorAll(".se-component.se-image").length);
+  if (after !== pos.imgs - 1) throw new Error("delete failed: " + anchor);
+  return await insertAfter(page, anchor, file);
+}
