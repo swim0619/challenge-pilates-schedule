@@ -13,7 +13,7 @@ MOD = "Meta" if sys.platform == "darwin" else "Control"
 # 여러 코드포인트가 결합된 이모지(예: 🧘‍♀️)는 타이핑 중 깨지므로 단일 문자만 쓴다
 HEAD_SIZE = "19"   # 소제목 글자 크기
 BODY_SIZE = "15"   # 본문 글자 크기
-HEAD_STYLE = "따옴표"        # 소제목 인용구 스타일 (인용구1: 위 66 / 아래 99, 가운데 기울임)
+HEAD_STYLE = "라인&따옴표"    # 소제목 인용구 스타일 (인용구4: 따옴표 + 아래 라인). 2026-11-25 초무감자탕 글 기준
 HEAD_EMOJI_ON = False       # 인용구 소제목에는 이모지를 쓰지 않는다
 ALIGN = "center"            # 본문 정렬 (모바일 가독성)
 DEVICE_MODE = "mobile"      # 글 쓰기 전에 에디터를 이 화면으로 바꾼다
@@ -22,11 +22,11 @@ QUOTE_BOLD = True           # 인용구 안 글씨는 모두 굵게 (2026-10-28 
 LINE_MIN, LINE_MAX = 10, 22   # 모바일 360px 에 15~16px 글씨가 한 줄 22자 안팎 들어간다
 BLANK_LINE = True           # 문장 사이를 띄운다
 SENTENCE_BLANK = 2          # 문장이 끝날 때마다, 그리고 사진 앞에 띄울 줄 수 (한 문단이 길어 보이지 않게)
-INFO_FIRST = True           # 이용정보·지도를 글 맨 앞에 둔다 (상위 체험단 글 구성)
+INFO_FIRST = False          # post.json 순서대로 쓴다: 대표사진 → 이용정보 → … → 태그 → 지도(맨 끝). 2026-11-25
 QUOTE_LEAD_BLANK = 2        # 인용구(소제목) 앞에 띄울 줄 수
 MENU_STYLE = "프레임"         # 메뉴·가격 목록을 담을 인용구 스타일
-INFO_STYLE = "포스트잇"        # 주소·영업시간 같은 이용정보를 담을 인용구 스타일
-IMAGE_CAPTION_ON = False    # 벤치마크 블로그는 캡션을 쓰지 않고 사진 아래 본문으로 설명한다
+INFO_STYLE = "프레임"          # 이용정보도 프레임 인용구(인용구6). 2026-11-25
+IMAGE_CAPTION_ON = True     # 사진마다 키워드 캡션("양재 초무감자탕 한옥 외관"). 2026-11-25
 MENU_SIZE = "16"            # 메뉴 목록 글자 크기
 MENU_BOLD = True            # 메뉴 목록 굵게
 MENU_ITALIC = True          # 메뉴 목록 기울이기
