@@ -219,15 +219,24 @@ export async function sticker(page, pack, index, log) {
   await newBody(page);
 }
 
-export async function place(page, query, log) {
+export async function place(page, query, log, key = null) {
   await clickEl(page, "button.se-map-toolbar-button", 0, "add place");
   await page.waitForSelector(".se-popup-placesMap", { state: "visible", timeout: 10000 });
   await clickEl(page, ".se-popup-placesMap input.react-autosuggest__input", 0, "place search box");
+  await page.keyboard.press("ControlOrMeta+a"); await page.keyboard.press("Backspace");   // 전에 쓴 검색어가 남아 있을 수 있다
   await type(page, query);
-  await clickEl(page, "button.se-place-search-button", 0, "search place");
+  await wait(page, 1500);              // 바로 Enter 를 치면 자동완성이 먹어서 검색이 안 된다
+  await page.keyboard.press("Enter");   // 검색 버튼 클릭이 무시될 때가 있어 Enter 로 검색한다
+  await wait(page, 1500);
   await page.waitForSelector(".se-place-map-search-result-item", { state: "visible", timeout: 10000 });
   // 첫 결과가 다른 가게일 수 있어 상호 첫 낱말(예: 9237)이 들어간 결과를 고른다
-  const key = query.split(" ")[0];
+  key = key || query.split(" ")[0];
+  for (let t = 0; t < 12; t++) {   // 결과가 늦게 바뀌는 경우가 있어 맞는 항목이 뜰 때까지 기다린다
+    const seen = await page.evaluate((key) => [...document.querySelectorAll(".se-place-map-search-result-item .se-place-map-search-result-title")].some((e) => e.innerText.includes(key)), key);
+    if (seen) break;
+    if (t === 5) await page.keyboard.press("Enter");   // 한 번 더
+    await wait(page, 500);
+  }
   const hit = await page.evaluate((key) => {
     const items = [...document.querySelectorAll(".se-place-map-search-result-item")];
     const k = items.findIndex((it) => (it.querySelector(".se-place-map-search-result-title")?.innerText || "").includes(key));
@@ -351,7 +360,7 @@ export async function writeBlocks(page, blocks, src, log = console.log, prev = n
       else if (b.type === "image") await image(page, f, b.caption, log);
       else if (b.type === "video") await video(page, f, b.caption, log);
       else if (b.type === "sticker") await sticker(page, b.pack, b.index, log);
-      else if (b.type === "place") await place(page, b.query, log);
+      else if (b.type === "place") await place(page, b.query, log, b.key);
       log(`· ${i + 1}/${blocks.length} ${b.type} 완료`);
     } catch (e) {
       log(`  ! ${i + 1}번째 블록(${b.type}) 오류: ${String(e.message || e).slice(0, 120)}`);
