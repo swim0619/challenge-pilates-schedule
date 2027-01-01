@@ -413,29 +413,45 @@ async function loadMemberOptions() {
     (data || []).map((m) => `<option value="${m.id}">${m.name}</option>`).join('');
 }
 
-async function loadSchedule() {
-  const { data, error } = await sb
-    .from('classes')
-    .select('id, title, member_id, class_date, day_of_week, start_time, end_time, capacity, active, cancelled, completed, absent, paid, new_reg, is_out, is_trial, instructor:profiles(id, name)')
-    .eq('active', true)
-    .order('class_date')
-    .order('start_time');
+// Supabase 는 한 번에 최대 1000행까지만 돌려주므로 끝까지 나눠서 받는다.
+async function fetchAllRows(buildQuery) {
+  const PAGE = 1000;
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await buildQuery().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < PAGE) return { data: rows, error: null };
+  }
+}
 
+async function loadSchedule() {
+  // 출석 기록은 수업 ID 를 나열해서(.in) 거르지 않는다. 수업이 수백 개가 되면
+  // 요청 주소가 너무 길어져 400 으로 실패하고, 전부 "출석 안 함"으로 보였다.
+  const [classRes, attendanceRes] = await Promise.all([
+    fetchAllRows(() => sb
+      .from('classes')
+      .select('id, title, member_id, class_date, day_of_week, start_time, end_time, capacity, active, cancelled, completed, absent, paid, new_reg, is_out, is_trial, instructor:profiles(id, name)')
+      .eq('active', true)
+      .order('class_date')
+      .order('start_time')
+      .order('id')),
+    fetchAllRows(() => sb
+      .from('attendance')
+      .select('id, class_id, pass_id')
+      .order('id')),
+  ]);
+
+  const error = classRes.error || attendanceRes.error;
   if (error) {
     document.getElementById('schedule-body').innerHTML = `<p class="empty-state">불러오기 실패: ${error.message}</p>`;
     return;
   }
 
-  allClasses = data || [];
+  allClasses = classRes.data;
 
   attendanceByClassId = {};
-  if (allClasses.length > 0) {
-    const { data: attendanceRows } = await sb
-      .from('attendance')
-      .select('id, class_id, pass_id')
-      .in('class_id', allClasses.map((c) => c.id));
-    (attendanceRows || []).forEach((a) => { attendanceByClassId[a.class_id] = a; });
-  }
+  attendanceRes.data.forEach((a) => { attendanceByClassId[a.class_id] = a; });
 
   computeAttendanceRank();
   computeProjectedRemaining();
